@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <title>Di Ni No Digital - Edisi Cara Bermain</title>
+    <style>
+        body { font-family: 'Comic Sans MS', cursive; background-color: #f0f8ff; display: flex; flex-direction: column; align-items: center; padding: 20px; margin: 0; overflow-x: hidden; position: relative; min-height: 100vh; }
+        
+        /* --- SKRIN AWAL & LATAR BELAKANG INTERAKTIF --- */
+        #setup { 
+            position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 800px; margin-top: 20px;
+        }
+        
+        /* PEKATKAN WARNA NOMBOR BERGERAK (Opacity 0.45) */
+        .bg-number {
+            position: fixed; font-weight: bold; pointer-events: none; z-index: 1; font-size: 3rem;
+            animation: floatAround 14s linear infinite; text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        @keyframes floatAround {
+            0% { transform: translateY(105vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.85; }
+            90% { opacity: 0.85; }
+            100% { transform: translateY(-15vh) translateX(80px) rotate(360deg); opacity: 0; }
+        }
+
+        /* ELEMEN KARTUN ANIMASI MASKOT */
+        .cartoon-mascot {
+            position: fixed; pointer-events: none; z-index: 2; font-size: 4rem;
+            animation: cartoonFloat 10s ease-in-out infinite;
+        }
+        @keyframes cartoonFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-30px) rotate(15deg) scale(1.15); }
+        }
+
+        /* Kotak Menu Utama + Kesan Glowing */
+        .menu-card {
+            background: rgba(255, 255, 255, 0.98); padding: 35px; border: 6px solid #d40000; border-radius: 25px; 
+            text-align: center; box-shadow: 0 0 25px rgba(212, 0, 0, 0.2); width: 100%; max-width: 500px;
+            backdrop-filter: blur(5px); transition: transform 0.3s;
+            animation: menuPulse 3s ease-in-out infinite alternate;
+        }
+        @keyframes menuPulse {
+            0% { box-shadow: 0 0 20px rgba(0, 123, 255, 0.3); border-color: #d40000; }
+            100% { box-shadow: 0 0 35px rgba(251, 255, 0, 0.6); border-color: #ff9800; }
+        }
+        
+        /* Grafik Dadu Skrin Awal */
+        .menu-dice-graphic {
+            font-size: 5.5em; display: inline-block; color: #d40000; text-shadow: 4px 4px 0px #fbff00;
+            animation: spinDice 3.5s ease-in-out infinite; margin-bottom: 10px;
+        }
+        @keyframes spinDice {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(90deg) scale(1.1); }
+            50% { transform: rotate(180deg) scale(1); }
+            75% { transform: rotate(270deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        /* Butang Kawalan Muzik */
+        .audio-control {
+            position: fixed; top: 20px; right: 20px; z-index: 100; background: #ff9800; color: white;
+            border: 3px solid white; border-radius: 50%; width: 50px; height: 50px; font-size: 1.5em;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Papan Permainan Utama */
+        .game-title { font-size: 4.5em; color: #d40000; text-shadow: 4px 4px #fbff00; margin-bottom: 15px; font-weight: bold; letter-spacing: 5px; text-align: center; z-index: 10; animation: bounceTitle 2s infinite alternate; }
+        @keyframes bounceTitle {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); text-shadow: 4px 6px #ff9800; }
+        }
+
+        .main-play-area { display: flex; gap: 30px; align-items: flex-start; justify-content: center; }
+        #board { 
+            display: grid; grid-template-columns: repeat(12, 52px); grid-template-rows: repeat(12, 52px); 
+            background: #fbff00; padding: 10px; border: 10px solid #d40000; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+            position: relative; 
+        }
+        .cell { width: 52px; height: 52px; border: 1px solid #333; display: flex; align-items: center; justify-content: center; font-weight: bold; background: white; position: relative; font-size: 1.2em; }
+        .empty { background: #fbff00; border: none; }
+        .star { background: #ffd700 !important; color: #d40000; font-size: 1.5em; z-index: 2; border: 2px solid #d40000 !important; }
+        
+        .player-card { background: white; padding: 12px; border-radius: 12px; margin-bottom: 10px; border: 4px solid #ddd; width: 280px; }
+        .active-turn { border-color: #ffcc00 !important; background: #fffde7 !important; transform: scale(1.05); }
+        .val-row { display: flex; gap: 6px; justify-content: center; margin-top: 5px; }
+        .val-group { display: flex; flex-direction: column; align-items: center; }
+        .nt-label-mini { font-size: 0.75em; font-weight: bold; color: #555; margin-top: 2px; }
+        .val-box { width: 45px; height: 45px; border: 2px solid #333; display: flex; align-items: center; justify-content: center; font-weight: bold; background: #fff; border-radius: 8px; font-size: 1.3em; }
+
+        #bottom-panel { width: 850px; background: white; padding: 20px; border-radius: 20px; border: 4px solid #d40000; display: flex; justify-content: space-around; align-items: center; margin-top: 20px; z-index: 10; }
+        .token { width: 28px; height: 28px; border-radius: 50%; position: absolute; border: 3px solid #fff; z-index: 10; transition: all 0.5s; }
+        
+        #input-modal, #star-modal { 
+            display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            background: #fff9c4; padding: 20px; border: 6px solid #fbc02d; border-radius: 20px; 
+            z-index: 500; text-align: center; width: 400px; box-sizing: border-box; box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+        
+        button { cursor: pointer; font-family: 'Comic Sans MS'; font-weight: bold; border: none; border-radius: 10px; transition: transform 0.1s, background-color 0.3s; }
+        button:active { transform: scale(0.95); }
+        .btn-main { background: #007bff; color: white; padding: 15px 30px; font-size: 1.1em; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+        .btn-save { background: #2eb82e; color: white; padding: 10px; width: 100%; margin-top: 10px; }
+        .btn-again { background: #ff9800; color: white; padding: 10px; width: 100%; margin-top: 5px; display: none; }
+        .quiz-icon-btn { background: #9c27b0; color: white; padding: 10px 20px; display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.9em; box-shadow: 0 4px 0 #6a1b9a; }
+        
+        .instruction-box { 
+            margin-top: 25px; padding: 20px; background: rgba(255,255,255,0.95); border: 3px dashed #d40000; 
+            border-radius: 15px; text-align: left; width: 100%; max-width: 500px; line-height: 1.6; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .instruction-box h3 { color: #d40000; margin-top: 0; text-align: center; }
+
+        #worksheet-modal {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #fff; padding: 25px; border: 8px solid #9c27b0; border-radius: 25px;
+            z-index: 2000; width: 680px; max-height: 85vh; overflow-y: auto; box-shadow: 0 0 100px rgba(0,0,0,0.5);
+        }
+        .ws-question { margin-bottom: 15px; padding: 15px; background: #f3e5f5; border-radius: 15px; border-left: 8px solid #9c27b0; }
+        .nt-table { display: flex; gap: 10px; margin-top: 10px; justify-content: center; }
+        .nt-input { width: 55px; height: 50px; text-align: center; font-size: 1.5em; border: 2px solid #9c27b0; border-radius: 8px; }
+
+        .dice-visual {
+            font-size: 4em; width: 80px; height: 80px; line-height: 80px; display: inline-block;
+            background: white; border: 3px solid #333; border-radius: 15px; box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+            text-align: center; user-select: none; transition: transform 0.1s;
+        }
+        @keyframes shake {
+            0% { transform: scale(1) rotate(0deg); }
+            20% { transform: scale(1.1) rotate(-15deg); }
+            40% { transform: scale(1.1) rotate(15deg); }
+            60% { transform: scale(1.1) rotate(-10deg); }
+            80% { transform: scale(1.1) rotate(10deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .rolling { animation: shake 0.5s linear; }
+    </style>
+</head>
+<body>
+
+    <button class="audio-control" onclick="toggleMuzik()">🔇</button>
+
+    <div class="game-title">Di Ni No</div>
+
+    <audio id="snd-dice" src="https://assets.mixkit.co/active_storage/sfx/2005/2005-preview.mp3"></audio>
+    <audio id="snd-yeay" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3"></audio>
+    <audio id="snd-buzzer" src="https://assets.mixkit.co/active_storage/sfx/2959/2959-preview.mp3"></audio>
+
+    <div id="setup">
+        <div class="menu-card">
+            <div class="menu-dice-graphic">⚄</div>
+            <h2 style="margin-top:0; color:#007bff; font-size: 2em;">Jom Main! 🎮</h2>
+            <h3 style="color:#555; margin-top: -5px;">Pilih Bilangan Pemain:</h3>
+            
+            <button onclick="pilihPemain(1)" style="background:#e6194b; color:white; padding:12px 25px; margin:5px; font-size:1.2em; box-shadow: 0 4px 0 #9c0c2e;">1 Pemain</button>
+            <button onclick="pilihPemain(2)" style="background:#4363d8; color:white; padding:12px 25px; margin:5px; font-size:1.2em; box-shadow: 0 4px 0 #233ca3;">2 Pemain</button>
+            <button onclick="pilihPemain(3)" style="background:#3cb44b; color:white; padding:12px 25px; margin:5px; font-size:1.2em; box-shadow: 0 4px 0 #20752d;">3 Pemain</button>
+            <button onclick="pilihPemain(4)" style="background:#f58231; color:white; padding:12px 25px; margin:5px; font-size:1.2em; box-shadow: 0 4px 0 #b35615;">4 Pemain</button>
+            
+            <div id="step-2" style="display:none; margin-top:25px;">
+                <h3 style="color:#555;">✍️ Masukkan Nama Pemain:</h3>
+                <div id="input-nama-area"></div><br>
+                <button onclick="mulaPermainan()" style="background:#2eb82e; color:white; width:100%; padding:15px; font-size:1.3em; box-shadow: 0 5px 0 #1b7e1b;">MULA BERMAIN 🚀</button>
+            </div>
+        </div>
+
+        <div class="instruction-box">
+            <h3>📖 Cara Bermain</h3>
+            <ol>
+                <li>Pilih <b>bilangan pemain</b> dan masukkan nama anda.</li>
+                <li>Pilih <b>Nilai Tempat</b> (Ri, Ra, Pu, Sa) di panel bawah sebelum membaling dadu.</li>
+                <li>Baling dadu dan lihat pergerakan penanda berdasarkan titik pada dadu.</li>
+                <li>Jika berhenti di <b>petak nombor</b>, taip nombor tersebut untuk simpan skor.</li>
+                <li>Jika berhenti di <b>petak ⭐ (Bintang)</b>, selesaikan soalan congak (+ atau -).</li>
+                <li>Gunakan <b>Kuiz Pengukuhan</b> untuk menguji kefahaman nilai tempat pada bila-bila masa dengan soalan baru!</li>
+            </ol>
+        </div>
+    </div>
+
+    <div id="game-container" style="display:none; flex-direction:column; align-items:center;">
+        <div class="main-play-area">
+            <div id="board">
+                <div id="input-modal">
+                    <h3 id="p-label-biasa" style="margin-top:0;">Taip Nombor:</h3>
+                    <div id="fb-biasa" style="font-size:3em; display:none;"></div>
+                    <input type="number" id="nombor-murid" style="font-size:2em; width:80px; text-align:center;">
+                    <button onclick="simpanNombor()" class="btn-save">SIMPAN SKOR</button>
+                </div>
+
+                <div id="star-modal">
+                    <h2 style="color:#d40000; margin-top:0; font-size:1.8em;">⭐ CONGAK CEPAT ⭐</h2>
+                    <p id="star-soalan" style="font-size:2.2em; font-weight:bold; background: white; padding: 10px; border-radius: 10px; border: 2px dashed #d40000; margin: 10px 0;"></p>
+                    <input type="number" id="star-jawapan" style="font-size:2em; width:120px; text-align:center;">
+                    <div id="fb-star" style="font-size:1.5em; margin-top:10px; font-weight: bold;"></div>
+                    <button id="btn-star-semak" onclick="semakStar()" class="btn-save" style="background:#9c27b0;">SEMAK</button>
+                </div>
+            </div>
+            <div id="status-area"></div>
+        </div>
+        <div id="bottom-panel">
+            <div>
+                <h3 id="turn-txt" style="margin:0 0 5px 0;">-</h3>
+                <div id="dice-container">
+                    <div id="dice-graphic" class="dice-visual">⚀</div>
+                </div>
+            </div>
+            <div>
+                <label><b>Simpan ke:</b></label><br>
+                <select id="mod-pilih" style="padding:10px; font-size:1.1em; border-radius:8px;">
+                    <option value="ribu">Ri (Ribu)</option>
+                    <option value="ratus">Ra (Ratus)</option>
+                    <option value="puluh">Pu (Puluh)</option>
+                    <option value="sa">Sa (Sa)</option>
+                </select>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center;">
+                <button id="dice-btn" onclick="balingDadu()" class="btn-main">BALING DADU</button>
+                <button style="background:#555; color:white; font-size:0.7em; margin-top:5px; padding:5px 10px;" onclick="resetGame()">RESET</button>
+                <button class="quiz-icon-btn" onclick="bukaWorksheet()">
+                    <span>📝</span> <b>KUIZ PENGUKUHAN</b>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="worksheet-modal">
+        <h2 style="color:#9c27b0; text-align:center;">📝 Lembaran Kerja Nilai Tempat</h2>
+        <div id="level-selection" style="text-align:center;">
+            <button onclick="tunjukSoalanRawak(1)" style="background:#4caf50; color:white; padding:15px; margin:5px; width:220px;">TAHAP 1 (Bawah 1000)</button>
+            <button onclick="tunjukSoalanRawak(2)" style="background:#ff9800; color:white; padding:15px; margin:5px; width:220px;">TAHAP 2 (Atas 1000)</button>
+        </div>
+        <div id="ws-questions-container" style="display:none;">
+            <div id="ws-list"></div>
+            <button id="btn-ws-semak" onclick="semakLembaran()" class="btn-save">SEMAK JAWAPAN</button>
+            <button id="btn-ws-lagi" onclick="ujiLagiSoalan()" class="btn-again">🔄 UJI LARI (SOALAN BARU)</button>
+            <button onclick="tutupWorksheet()" style="background:#555; color:white; width:100%; margin-top:5px; padding:10px;">KEMBALI</button>
+        </div>
+    </div>
+
+<script>
+    // --- JANA ANIMASI NOMBOR TERAPUNG & MASKOT KARTUN ---
+    function janaElemenLatar() {
+        const warnaWarni = ['#e6194b', '#3cb44b', '#ff00ff', '#4363d8', '#f58231', '#911eb4', '#000000', '#2eb82e'];
+        
+        for (let i = 0; i < 25; i++) {
+            let div = document.createElement('div');
+            div.className = 'bg-number';
+            div.innerText = Math.floor(Math.random() * 10);
+            div.style.left = Math.random() * 95 + "vw";
+            div.style.top = Math.random() * 85 + "vh";
+            div.style.color = warnaWarni[Math.floor(Math.random() * warnaWarni.length)]; 
+            div.style.opacity = "0.45"; 
+            div.style.fontSize = (Math.random() * 2.5 + 2.5) + "rem"; 
+            div.style.animationDelay = (Math.random() * 6) + "s";
+            div.style.animationDuration = (Math.random() * 8 + 8) + "s";
+            document.body.appendChild(div);
+        }
+
+        const kartunKartun = ['🚀', '👾', '✨', '🛸', '🎈', '🦉', '⭐'];
+        kartunKartun.forEach((kartun, idx) => {
+            let divKartun = document.createElement('div');
+            divKartun.className = 'cartoon-mascot';
+            divKartun.innerText = kartun;
+            divKartun.style.left = (10 + (idx * 13)) + "vw";
+            divKartun.style.top = (15 + (Math.random() * 50)) + "vh";
+            divKartun.style.animationDelay = (idx * 0.7) + "s";
+            divKartun.style.animationDuration = (5 + Math.random() * 5) + "s";
+            document.body.appendChild(divKartun);
+        });
+    }
+    window.addEventListener('DOMContentLoaded', janaElemenLatar);
+
+    // --- ENGINE AUDIO SINTETIK RETRO 8-BIT CHIPTUNE ---
+    let audioCtx = null;
+    let loopMuzikId = null;
+    let muzikAktif = false;
+    let tempo = 150; 
+
+    const melodiTetris = [
+        659, 494, 523, 587, 523, 494, 440, 440, 523, 659, 587, 523, 494, 494, 523, 587, 659, 523, 440, 440,
+        587, 698, 880, 784, 698, 659, 523, 659, 587, 523, 494, 494, 523, 587, 659, 523, 440, 440
+    ];
+    const durasiNotes = [
+        1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1.5, 0.5, 0.5, 1, 1, 1, 1, 2,
+        1, 0.5, 1, 0.5, 0.5, 1.5, 0.5, 1, 0.5, 0.5, 1.5, 0.5, 0.5, 1, 1, 1, 1, 2
+    ];
+    let noteSemasaIdx = 0;
+
+    function mulakanKonteksAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }
+
+    function mainkanMelodiLoop() {
+        if (!muzikAktif) return;
+        mulakanKonteksAudio();
+
+        let fkuensi = melodiTetris[noteSemasaIdx];
+        let masaNot = durasiNotes[noteSemasaIdx] * (60 / tempo);
+
+        if (fkuensi > 0) {
+            let osc = audioCtx.createOscillator();
+            let gainNode = audioCtx.createGain();
+
+            osc.type = 'triangle'; 
+            osc.frequency.setValueAtTime(fkuensi, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime); 
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + masaNot - 0.02);
+
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + masaNot);
+        }
+
+        noteSemasaIdx = (noteSemasaIdx + 1) % melodiTetris.length;
+        loopMuzikId = setTimeout(mainkanMelodiLoop, masaNot * 1000);
+    }
+
+    function hidupkanMuzikLatar() {
+        muzikAktif = true;
+        document.querySelector('.audio-control').innerText = "🎵";
+        mainkanMelodiLoop();
+    }
+
+    function matikanMuzikLatar() {
+        muzikAktif = false;
+        document.querySelector('.audio-control').innerText = "🔇";
+        clearTimeout(loopMuzikId);
+    }
+
+    function toggleMuzik() {
+        mulakanKonteksAudio();
+        if (muzikAktif) { matikanMuzikLatar(); } else { hidupkanMuzikLatar(); }
+    }
+
+    // --- LOGIK PERMAINAN UTAMA ---
+    const susunanData = [];
+    for(let i=0; i<4; i++) {
+        susunanData.push("⭐");
+        for(let n=0; n<=9; n++) susunanData.push(n);
+    }
+    
+    let murid = [];
+    let giliranIdx = 0;
+    let starCorrectAns = 0;
+    let tahapAktif = 1;
+    let soalanSemasaRawak = []; 
+    const warnaPemain = ['#e6194b', '#4363d8', '#3cb44b', '#f58231'];
+    const startPositions = [0, 11, 22, 33];
+    const rupaDadu = { 1: '⚀', 2: '⚁', 3: '⚂', 4: '⚃', 5: '⚄', 6: '⚅' };
+
+    function pilihPemain(n) {
+        mulakanKonteksAudio();
+        if (!muzikAktif) hidupkanMuzikLatar(); 
+        document.getElementById('step-2').style.display = 'block';
+        let area = document.getElementById('input-nama-area');
+        area.innerHTML = '';
+        for(let i=1; i<=n; i++) {
+            area.innerHTML += `<input type="text" id="n${i}" placeholder="Nama Murid ${i}" style="display:block; margin: 10px auto; width: 220px; border-left: 10px solid ${warnaPemain[i-1]}; padding:8px; border:1px solid #ccc; border-radius:5px;">`;
+        }
+    }
+
+    function mulaPermainan() {
+        let count = document.querySelectorAll('#input-nama-area input').length;
+        if(count === 0) return alert("Sila pilih bilangan pemain dahulu!");
+        
+        murid = []; 
+        for(let i=1; i<=count; i++) {
+            let name = document.getElementById('n'+i).value || "Murid "+i;
+            murid.push({ nama: name, pos: startPositions[i-1], warna: warnaPemain[i-1], skor: {ribu:'-', ratus:'-', puluh:'-', sa:'-'} });
+        }
+        
+        document.getElementById('setup').style.display = 'none';
+        
+        document.querySelectorAll('.bg-number').forEach(el => el.remove());
+        document.querySelectorAll('.cartoon-mascot').forEach(el => el.remove());
+        
+        document.getElementById('game-container').style.display = 'flex';
+        
+        binaPapanLitar(); 
+        kemaskiniStatus();
+    }
+
+    function binaPapanLitar() {
+        const board = document.getElementById('board');
+        board.innerHTML = ''; 
+        
+        let coords = [];
+        for(let i=0; i<12; i++) coords.push([0, i]);
+        for(let i=1; i<12; i++) coords.push([i, 11]);
+        for(let i=10; i>=0; i--) coords.push([11, i]);
+        for(let i=10; i>=1; i--) coords.push([i, 0]);
+
+        for(let r=0; r<12; r++) {
+            for(let c=0; c<12; c++) {
+                let div = document.createElement('div');
+                let idx = coords.findIndex(p => p[0] === r && p[1] === c);
+                if(idx !== -1) {
+                    div.className = 'cell'; 
+                    div.innerText = susunanData[idx];
+                    if(susunanData[idx] === "⭐") div.classList.add('star');
+                    div.id = 'cell-' + idx;
+                } else { 
+                    div.className = 'cell empty'; 
+                }
+                board.appendChild(div);
+            }
+        }
+        
+        let inputM = document.createElement('div'); inputM.id = "input-modal";
+        inputM.innerHTML = `<h3 id="p-label-biasa" style="margin-top:0;">Taip Nombor:</h3><div id="fb-biasa" style="font-size:3em; display:none;"></div><input type="number" id="nombor-murid" style="font-size:2em; width:80px; text-align:center;"><button onclick="simpanNombor()" class="btn-save">SIMPAN SKOR</button>`;
+        board.appendChild(inputM);
+
+        let starM = document.createElement('div'); starM.id = "star-modal";
+        starM.innerHTML = `<h2 style="color:#d40000; margin-top:0; font-size:1.8em;">⭐ CONGAK CEPAT ⭐</h2><p id="star-soalan" style="font-size:2.2em; font-weight:bold; background: white; padding: 10px; border-radius: 10px; border: 2px dashed #d40000; margin: 10px 0;"></p><input type="number" id="star-jawapan" style="font-size:2em; width:120px; text-align:center;"><div id="fb-star" style="font-size:1.5em; margin-top:10px; font-weight: bold;"></div><button id="btn-star-semak" onclick="semakStar()" class="btn-save" style="background:#9c27b0;">SEMAK</button>`;
+        board.appendChild(starM);
+
+        updateTokens();
+    }
+
+    function balingDadu() {
+        playSnd('snd-dice');
+        let diceEl = document.getElementById('dice-graphic');
+        document.getElementById('dice-btn').disabled = true;
+        diceEl.classList.add('rolling');
+        
+        let shuffleInterval = setInterval(() => {
+            let rand = Math.floor(Math.random() * 6) + 1;
+            diceEl.innerText = rupaDadu[rand];
+        }, 80);
+
+        setTimeout(() => {
+            clearInterval(shuffleInterval);
+            diceEl.classList.remove('rolling');
+            
+            let dadu = Math.floor(Math.random() * 6) + 1;
+            diceEl.innerText = rupaDadu[dadu];
+
+            let p = murid[giliranIdx];
+            p.pos = (p.pos + dadu) % 44; 
+
+            updateTokens();
+            
+            setTimeout(() => {
+                if(susunanData[p.pos] === "⭐") bukaStarModal();
+                else {
+                    document.getElementById('p-label-biasa').innerText = `${p.nama}, taip nombor petak:`;
+                    document.getElementById('input-modal').style.display = 'block';
+                }
+            }, 600);
+            
+        }, 500);
+    }
+
+    function bukaStarModal() {
+        let jenis = Math.random() > 0.5 ? 'tambah' : 'tolak';
+        let a, b;
+        
+        if(jenis === 'tambah') {
+            starCorrectAns = Math.floor(Math.random() * 11); 
+            a = Math.floor(Math.random() * (starCorrectAns + 1)); 
+            b = starCorrectAns - a;
+            document.getElementById('star-soalan').innerText = `${a} + ${b} =`;
+        } else {
+            a = Math.floor(Math.random() * 11); 
+            b = Math.floor(Math.random() * (a + 1)); 
+            starCorrectAns = a - b;
+            document.getElementById('star-soalan').innerText = `${a} - ${b} =`;
+        }
+        
+        document.getElementById('star-jawapan').value = "";
+        document.getElementById('fb-star').innerText = "";
+        document.getElementById('star-modal').style.display = 'block';
+        document.getElementById('btn-star-semak').style.display = 'block';
+    }
+
+    function semakStar() {
+        let userAns = document.getElementById('star-jawapan').value;
+        let fb = document.getElementById('fb-star');
+        if(parseInt(userAns) === starCorrectAns) {
+            playSnd('snd-yeay'); fb.innerHTML = "TAHNIAH! BETUL 🎉";
+        } else {
+            playSnd('snd-buzzer'); fb.innerHTML = `SALAH! Jawapan: ${starCorrectAns}`;
+        }
+        document.getElementById('btn-star-semak').style.display = 'none';
+        setTimeout(() => { document.getElementById('star-modal').style.display = 'none'; tukarGiliran(); }, 2000);
+    }
+
+    function simpanNombor() {
+        let val = document.getElementById('nombor-murid').value;
+        let p = murid[giliranIdx];
+        let fb = document.getElementById('fb-biasa');
+        fb.style.display = 'block';
+        if(parseInt(val) === susunanData[p.pos]) {
+            playSnd('snd-yeay'); fb.innerText = "😊";
+            p.skor[document.getElementById('mod-pilih').value] = val;
+        } else {
+            playSnd('snd-buzzer'); fb.innerText = "😢";
+        }
+        setTimeout(() => { document.getElementById('input-modal').style.display = 'none'; fb.style.display='none'; tukarGiliran(); }, 1200);
+    }
+
+    function bukaWorksheet() {
+        document.getElementById('worksheet-modal').style.display = 'block';
+        document.getElementById('level-selection').style.display = 'block';
+        document.getElementById('ws-questions-container').style.display = 'none';
+        document.getElementById('btn-ws-lagi').style.display = 'none';
+        document.getElementById('btn-ws-semak').disabled = false;
+    }
+
+    function tunjukSoalanRawak(tahap) {
+        tahapAktif = tahap;
+        document.getElementById('level-selection').style.display = 'none';
+        document.getElementById('ws-questions-container').style.display = 'block';
+        document.getElementById('btn-ws-lagi').style.display = 'none';
+        document.getElementById('btn-ws-semak').disabled = false;
+        
+        let list = document.getElementById('ws-list');
+        list.innerHTML = `<h3 style="text-align:center; color:#9c27b0;">Tahap ${tahap}</h3>`;
+        soalanSemasaRawak = [];
+        
+        for(let idx = 0; idx < 5; idx++) {
+            let nomborRawak = 0;
+            
+            if(tahap === 1) {
+                let jenisSoalan = Math.floor(Math.random() * 5); 
+                if (jenisSoalan === 0) { nomborRawak = Math.floor(Math.random() * 9) + 1; } 
+                else if (jenisSoalan === 1) { nomborRawak = (Math.floor(Math.random() * 9) + 1) * 10; } 
+                else if (jenisSoalan === 2) { nomborRawak = (Math.floor(Math.random() * 9) + 1) * 100; } 
+                else if (jenisSoalan === 3) { nomborRawak = (Math.floor(Math.random() * 9) + 1) * 10 + (Math.floor(Math.random() * 9) + 1); } 
+                else { nomborRawak = (Math.floor(Math.random() * 9) + 1) * 100 + (Math.floor(Math.random() * 9) + 1) * 10 + (Math.floor(Math.random() * 9) + 1); }
+            } else {
+                let jenisSoalanT2 = Math.floor(Math.random() * 6); 
+                if (jenisSoalanT2 === 0) { nomborRawak = Math.floor(Math.random() * 9) + 1; } 
+                else if (jenisSoalanT2 === 1) { nomborRawak = (Math.floor(Math.random() * 9) + 1) * 10; } 
+                else if (jenisSoalanT2 === 2) { nomborRawak = (Math.floor(Math.random() * 9) + 1) * 100; } 
+                else if (jenisSoalanT2 === 3) { nomborRawak = (Math.floor(Math.random() * 9) + 1) * 1000; } 
+                else if (jenisSoalanT2 === 4) { nomborRawak = (Math.floor(Math.random() * 9) + 1) * 100 + (Math.floor(Math.random() * 9) + 1) * 10 + (Math.floor(Math.random() * 9) + 1); } 
+                else { nomborRawak = (Math.floor(Math.random() * 9) + 1) * 1000 + (Math.floor(Math.random() * 9) + 1) * 100 + (Math.floor(Math.random() * 9) + 1) * 10 + (Math.floor(Math.random() * 9) + 1); }
+            }
+            
+            let ribu = Math.floor(nomborRawak / 1000);
+            let ratus = Math.floor((nomborRawak % 1000) / 100);
+            let puluh = Math.floor((nomborRawak % 100) / 10);
+            let sa = nomborRawak % 10;
+            
+            soalanSemasaRawak.push({ n: nomborRawak, rb: ribu, rt: ratus, p: puluh, s: sa });
+            
+            let inputHTML = '';
+            const labels = ['Ri', 'Ra', 'Pu', 'Sa'];
+            const keys = ['rb', 'rt', 'p', 's'];
+            
+            labels.forEach((label, i) => {
+                let k = keys[i];
+                if(tahap == 1) {
+                    inputHTML += `<div class="val-group"><span class="nt-label-mini">${label}</span>
+                        <select id="q${idx}_${k}" class="nt-input" style="width:70px;">
+                            ${[0,1,2,3,4,5,6,7,8,9].map(num => `<option value="${num}">${num}</option>`).join('')}
+                        </select></div>`;
+                } else {
+                    inputHTML += `<div class="val-group"><span class="nt-label-mini">${label}</span>
+                        <input type="number" id="q${idx}_${k}" class="nt-input" min="0" max="9"></div>`;
+                }
+            });
+            
+            list.innerHTML += `<div class="ws-question" id="ws-qbox-${idx}"><b>Soalan ${idx+1}:</b> Masukkan nilai tempat nombor <b>${nomborRawak}</b>:
+                <div class="nt-table">${inputHTML}</div></div>`;
+        }
+    }
+
+    function semakLembaran() {
+        let betul = 0;
+        soalanSemasaRawak.forEach((s, idx) => {
+            let matches = true;
+            let containerBox = document.getElementById(`ws-qbox-${idx}`);
+            ['rb', 'rt', 'p', 's'].forEach(k => { 
+                let valInput = document.getElementById(`q${idx}_${k}`).value;
+                if(valInput === "" || parseInt(valInput) != s[k]) matches = false; 
+            });
+            if(matches) {
+                betul++; containerBox.style.background = "#e8f5e9"; containerBox.style.borderColor = "#4caf50";
+            } else {
+                containerBox.style.background = "#ffebee"; containerBox.style.borderColor = "#f44336";
+            }
+        });
+        alert(`Keputusan Kuiz Pengukuhan: ${betul} / 5 Betul!`);
+        if(betul === 5) playSnd('snd-yeay');
+        document.getElementById('btn-ws-lagi').style.display = 'block';
+        document.getElementById('btn-ws-semak').disabled = true;
+    }
+
+    function ujiLagiSoalan() { tunjukSoalanRawak(tahapAktif); }
+    function tutupWorksheet() { document.getElementById('worksheet-modal').style.display = 'none'; }
+    function playSnd(id) { document.getElementById(id).currentTime = 0; document.getElementById(id).play().catch(e=>{}); }
+    function resetGame() { location.reload(); }
+    
+    function updateTokens() {
+        document.querySelectorAll('.token').forEach(t => t.remove());
+        murid.forEach((m, i) => {
+            let cell = document.getElementById('cell-' + m.pos);
+            if(cell) {
+                let t = document.createElement('div'); t.className = 'token';
+                t.style.backgroundColor = m.warna; t.style.top = (i*5)+'px'; t.style.left = (i*5)+'px';
+                cell.appendChild(t);
+            }
+        });
+    }
+
+    function kemaskiniStatus() {
+        let pSemasa = murid[giliranIdx];
+        
+        // Kemaskini teks nama giliran
+        document.getElementById('turn-txt').innerText = "Giliran: " + pSemasa.nama;
+        document.getElementById('turn-txt').style.color = pSemasa.warna;
+        
+        // --- TUKAR WARNA BUTANG BALING DADU MENGIKUT WARNA GILIRAN PEMAIN ---
+        let btnDadu = document.getElementById('dice-btn');
+        if (btnDadu) {
+            btnDadu.style.backgroundColor = pSemasa.warna;
+        }
+
+        let html = '';
+        murid.forEach((m, i) => {
+            html += `<div class="player-card ${i === giliranIdx ? 'active-turn' : ''}" style="border-left: 12px solid ${m.warna}">
+                <strong>${m.nama}</strong>
+                <div class="val-row">
+                    <div class="val-group"><div class="val-box">${m.skor.ribu}</div><span class="nt-label-mini">Ri</span></div>
+                    <div class="val-group"><div class="val-box">${m.skor.ratus}</div><span class="nt-label-mini">Ra</span></div>
+                    <div class="val-group"><div class="val-box">${m.skor.puluh}</div><span class="nt-label-mini">Pu</span></div>
+                    <div class="val-group"><div class="val-box">${m.skor.sa}</div><span class="nt-label-mini">Sa</span></div>
+                </div></div>`;
+        });
+        document.getElementById('status-area').innerHTML = html;
+    }
+
+    function tukarGiliran() {
+        giliranIdx = (giliranIdx + 1) % murid.length;
+        document.getElementById('dice-btn').disabled = false;
+        document.getElementById('nombor-murid').value = "";
+        kemaskiniStatus();
+    }
+</script>
+</body>
+</html>
